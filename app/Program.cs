@@ -87,7 +87,7 @@ while (true)
         Console.Write("Программа завершена!");
         break;
     }
-    Console.Write("Введите расход топлива (дробное число): ");
+    Console.Write("Введите расход топлива на 100км (дробное число): ");
     var literCost = ReadDouble();
 
     if (pointOne == pointTwo)
@@ -142,7 +142,7 @@ while (true)
     var shortestPath = Math.Round(shortestPaths[pointOne - 1, pointTwo - 1], 2);
 
     Console.WriteLine($"Кратчайший путь: {shortestPath} км.");
-    Console.WriteLine($"Расход топлива: {Math.Round(shortestPath / literCost, 2)} литров.");
+    Console.WriteLine($"Расход топлива: {Math.Round(shortestPath * literCost / 100, 2)} литров.");
 
     Console.WriteLine("=======================\n");
 }
