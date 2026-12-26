@@ -139,7 +139,7 @@ while (true)
         Console.WriteLine();
     }
 
-    var shortestPath = Math.Round(shortestPaths[pointTwo - 1, pointOne - 1], 2);
+    var shortestPath = Math.Round(shortestPaths[pointOne - 1, pointTwo - 1], 2);
 
     Console.WriteLine($"Кратчайший путь: {shortestPath} км.");
     Console.WriteLine($"Расход топлива: {Math.Round(shortestPath / literCost, 2)} литров.");
