@@ -2,6 +2,7 @@
 
 
 using app;
+using System.IO;
 
 int ReadInt(int min = 0, int max = 100)
 {
@@ -45,7 +46,7 @@ double ReadDouble(double min = 0.0, double max = 100.0)
     }
 }
 
-string ReadString(int min = 0, int max = 10)
+string ReadString()
 {
     while (true)
     {
@@ -55,6 +56,11 @@ string ReadString(int min = 0, int max = 10)
             Console.WriteLine("Используется файл по умолчанию.");
             return "map.txt";
         }
+        if (!Path.Exists(valueStr))
+        {
+            Console.WriteLine("Файл не существует! Используется файл по умолчанию map.txt");
+            return "map.txt";
+        }
         return valueStr;
     }
 }
@@ -62,23 +68,79 @@ string ReadString(int min = 0, int max = 10)
 while (true)
 {
     FloydCalculator.n = 0;
+    Console.WriteLine("Название файла с предзагруженными данными - map.txt. При вводе пустой строки используется данный файл");
+    Console.Write("Введите имя файла: ");
+    var filename = ReadString();
+    string[] lines = File.ReadAllLines(filename);
+    FloydCalculator.n = lines.Length;
     Console.Write("Введите точку 1: ");
-    var pointOne = ReadInt();
+    var pointOne = ReadInt(1, FloydCalculator.n);
     if (pointOne == -1)
     {
         Console.WriteLine("Программа завершена!");
         break;
     }
     Console.Write("Введите точку 2: ");
-    var pointTwo = ReadInt();
+    var pointTwo = ReadInt(1, FloydCalculator.n);
     if (pointTwo == -1)
     {
         Console.Write("Программа завершена!");
         break;
     }
-    Console.WriteLine("Название файла с предзагруженными данными - map.txt. При вводе пустой строки используется данный файл");
-    Console.Write("Введите имя файла: ");
-    var filename = ReadString();
     Console.Write("Введите расход топлива: ");
     var literCost = ReadDouble();
+
+    if (pointOne == pointTwo)
+    {
+        Console.WriteLine("Вы уже находитесь в этой точке!");
+        Console.WriteLine("Расход топлива - 0 литров");
+        Console.WriteLine("\n");
+        continue;
+    }
+
+    Console.WriteLine("Исходная матрица инцидентности");
+    double[,] matrix = new double[FloydCalculator.n, FloydCalculator.n];
+    for (int i = 0; i < FloydCalculator.n; i++) 
+    {
+        var line = lines[i].Split(" ");
+        for (int j = 0; j < line.Length; j++)
+        {
+            if (line[j] == "INF")
+            {
+                matrix[i, j] = double.MaxValue;
+                Console.Write($"- ");
+                continue;
+            }
+            matrix[i, j] = Math.Round(double.Parse(line[j]), 2);
+            Console.Write($"{matrix[i, j]} ");
+            if (matrix[i, j] == 0.0)
+            {
+                matrix[i, j] = double.MaxValue;
+            }
+        }
+        Console.WriteLine();
+    }
+
+    var shortestPaths = FloydCalculator.FloydPublic(matrix);
+
+    Console.WriteLine("Матрица кратчайших расстояний");
+
+    for ( int i = 0; i < FloydCalculator.n; i++)
+    {
+        for ( int j = 0; j < FloydCalculator.n; j++)
+        {
+            if (matrix[i, j] == double.MaxValue)
+            {
+                Console.Write("- ");
+                continue;
+            }
+            Console.Write($"{Math.Round(shortestPaths[i, j], 2)} ");
+        }
+        Console.WriteLine();
+    }
+
+    var shortestPath = Math.Round(shortestPaths[pointTwo - 1, pointOne - 1], 2);
+
+    Console.WriteLine($"Кратчайший путь: {shortestPath}");
+    Console.WriteLine($"Расход топлива: {Math.Round(shortestPath / literCost, 2)}");
 }

@@ -30,5 +30,10 @@ namespace app
                             d[j, k] = d[j, i - 1] + d[i - 1, k];
             return d;
         }
+
+        public static double[,] FloydPublic(double[,] a)
+        {
+            return Floyd(a);
+        }
     }
 }
